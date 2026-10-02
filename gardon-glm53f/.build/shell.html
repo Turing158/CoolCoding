@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>湖畔花园的四季来信</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(120% 100% at 50% 28%, #f6efe3 0%, #ecdfcc 55%, #d8c8b0 100%);
+    font-family: Georgia, "Songti SC", "STSong", "SimSun", serif;
+  }
+  #view3d { position: fixed; inset: 0; display: block; cursor: grab; }
+  #view3d:active { cursor: grabbing; }
+  .hud { position: fixed; z-index: 10; pointer-events: none; color: #4a4038; }
+  #hud-title { top: 22px; left: 28px; animation: fadein 2.2s ease both; }
+  #hud-title h1 { font-size: 21px; letter-spacing: 7px; margin: 0; font-weight: 600; }
+  #hud-title p { margin: 7px 0 0 3px; font-size: 11.5px; letter-spacing: 3.5px; opacity: 0.6; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  #hud-season {
+    top: 26px; right: 30px; font-size: 14px; letter-spacing: 4px; opacity: 0.85;
+    border: 1px solid rgba(74,64,56,0.22); padding: 7px 12px 7px 16px; border-radius: 999px;
+    background: rgba(250,246,238,0.5);
+  }
+  #hud-hint {
+    bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 11.5px;
+    letter-spacing: 2.5px; opacity: 0.55; transition: opacity 2.5s ease; white-space: nowrap;
+  }
+  #hud-hint.fade { opacity: 0; }
+  #hud-pause, #hud-toast {
+    left: 50%; transform: translateX(-50%); font-size: 13px; letter-spacing: 3px;
+    padding: 8px 20px; background: rgba(250,246,238,0.88); border: 1px solid rgba(74,64,56,0.25);
+    border-radius: 999px; opacity: 0; transition: opacity 0.4s ease; white-space: nowrap;
+  }
+  #hud-pause { top: 46%; font-size: 15px; letter-spacing: 6px; padding: 12px 28px; }
+  #hud-toast { bottom: 62px; transition: opacity 0.3s ease; }
+  #hud-pause.show, #hud-toast.show { opacity: 1; }
+  #fallback {
+    display: none; position: fixed; inset: 0; align-items: center; justify-content: center;
+    color: #6a5a4a; font-size: 14px; letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+<div id="hud-title" class="hud">
+  <h1>湖畔花园的四季来信</h1>
+  <p>同一座花园 · 慢慢走过一年 · 约八分钟</p>
+</div>
+<div id="hud-season" class="hud">早春 · 晨</div>
+<div id="hud-hint" class="hud">拖拽环视 · 滚轮缩放 · 空格暂停 · 桌沿有三只旋钮</div>
+<div id="hud-pause" class="hud">时间暂停 · 按空格继续</div>
+<div id="hud-toast" class="hud"></div>
+<div id="fallback" class="hud">当前浏览器暂不支持 WebGL，无法打开这座花园。</div>
+<script>
+/*__THREE__*/
+</script>
+<script>
+/*__GARDEN__*/
+</script>
+</body>
+</html>

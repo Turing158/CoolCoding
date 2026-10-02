@@ -8,7 +8,7 @@
 
 ## 项目总览
 
-当前收录六个主题，共 11 个模型版本：建筑工地 2 个、雨夜便利店 4 个、湖畔花园 2 个，以及乐高小城、北京天坛、云鲸渡各 1 个。
+当前收录七个主题，共 15 个模型版本：建筑工地 2 个、雨夜便利店 4 个、湖畔花园 3 个、乐高小城 2 个、中秋月夜 2 个，以及北京天坛、云鲸渡各 1 个。
 
 | 主题 | 文件夹 | 模型标识 | 在线预览 |
 | --- | --- | --- | --- |
@@ -20,11 +20,15 @@
 | `shop-rainning` | `shop-rainning-ds41f/` | `ds41f` | [在线预览](https://sendbox-shop-rainning-ds41f.starfall.cc.cd) |
 | `gardon` | `gardon-gpt6astra/` | `gpt6astra` | [在线预览](https://sendbox-gardon-gpt6astra.starfall.cc.cd) |
 | `gardon` | `gardon-ds41f/` | `ds41f` | [在线预览](https://sendbox-gardon-ds41f.starfall.cc.cd) |
+| `gardon` | `gardon-glm53f/` | `glm53f` | [在线预览](https://sendbox-gardon-glm53f.starfall.cc.cd) |
 | `lego` | `lego-gpt6astra/` | `gpt6astra` | [在线预览](https://sendbox-lego-gpt6astra.starfall.cc.cd) |
+| `lego` | `lego-glm53f/` | `glm53f` | [在线预览](https://sendbox-lego-glm53f.starfall.cc.cd) |
 | `beijing-temple-of-heaven-gpt6astra` | `beijing-temple-of-heaven-gpt6astra/` | `gpt6astra` | [在线预览](https://sendbox-beijing-temple-of-heaven-gpt6astra.starfall.cc.cd) |
 | `whale` | `whale-gpt6astra/` | `gpt6astra` | [在线预览](https://sendbox-whale-gpt6astra.starfall.cc.cd) |
+| `mid-autumn-moon-night` | `mid-autumn-moon-night-glm53f/` | `glm53f` | [在线预览](https://sendbox-mid-autumn-moon-night-glm53f.starfall.cc.cd) |
+| `mid-autumn-moon-night` | `mid-autumn-moon-night-gpt6astra/` | `gpt6astra` | [在线预览](https://sendbox-mid-autumn-moon-night-gpt6astra.starfall.cc.cd) |
 
-目录名称中的后缀用于区分生成时使用的模型版本。`shop-rainning` 与 `gardon` 保留当前文件夹的原拼写；两个花园版本的展示标题均为“湖畔花园的四季来信”。在线预览统一按 `https://sendbox-<文件夹名>.starfall.cc.cd` 拼接，文件夹名不含末尾斜杠。
+目录名称中的后缀用于区分生成时使用的模型版本。`shop-rainning` 与 `gardon` 保留当前文件夹的原拼写；三个花园版本的展示标题均为“湖畔花园的四季来信”。在线预览统一按 `https://sendbox-<文件夹名>.starfall.cc.cd` 拼接，文件夹名不含末尾斜杠。
 
 ### 目录结构
 
@@ -38,9 +42,13 @@
 ├── shop-rainning-ds41f/
 ├── gardon-gpt6astra/
 ├── gardon-ds41f/
+├── gardon-glm53f/
 ├── lego-gpt6astra/
+├── lego-glm53f/
 ├── beijing-temple-of-heaven-gpt6astra/
 ├── whale-gpt6astra/
+├── mid-autumn-moon-night-glm53f/
+├── mid-autumn-moon-night-gpt6astra/
 └── README.md
 ```
 
@@ -100,6 +108,14 @@
 
 Three.js r160 与场景代码内嵌在单个 `index.html` 中，几何体和贴图由代码生成，可双击离线观看；也可通过本地静态 HTTP 服务预览，无需 npm 安装或构建。
 
+### `gardon-glm53f` · 湖畔花园的四季来信
+
+花园主题的 glm53f 版本：同一座花园在窗边浅色橡木桌上静静走过一年，四季连续演变——残雪消融、樱花吹雪、盛夏阵雨、秋叶渐染、湖面结冰又融裂，没有切场、黑屏或瞬间替换。人物全年沿固定路径读书、写生、散步与照料花草，小船结冰前缓缓归航、融冰后再出航，蝴蝶、候鸟与萤火虫随季节来去。
+
+季节状态是年份相位的周期函数，循环首尾的数值与变化速度连续；树叶、花草与雪层为持久实例，通过顶点着色器生长参数改变形态，换季零创建销毁，花瓣、雨雪与萤火虫使用预分配 GPU 粒子池；湖水结冰、天空日轮月轮与晨雾由自定义着色器绘制，布局使用固定种子随机，每次打开的世界相同。
+
+支持拖拽环视、滚轮缩放、空格暂停与闲置自动环绕，沙盘后缘三只旋钮分别调节流年、时节与风雨；`?eco=1` 进入节能模式，`?test=1&fps=6&frames=12` 输出有限帧数自检统计。双击 `index.html` 即可离线观看，`node .build/build.mjs` 重建单文件，`node .build/verify.mjs` 校验离线性与季节函数跨界连续性，详见 [项目 README](gardon-glm53f/README.md)。
+
 ### `lego-gpt6astra` · 层间 STACKED
 
 一座被透明外壳包裹的四层乐高风格小城：底层是有红色小车和维修员的车库，其上依次是棕色街屋与黄色巴士、橙色电车公园，以及停放彩色车辆的屋顶花园。Three.js 严格使用 r160，积木、门窗、小人表情、轨道、花坛与标牌都由代码生成，构建后不依赖外部素材或 CDN。
@@ -107,6 +123,14 @@ Three.js r160 与场景代码内嵌在单个 `index.html` 中，几何体和贴�
 支持楼层近景、左键旋转、右键平移、滚轮细节缩放、楼层展开与 PNG 留影，面板可调画质、6–60 FPS、透明度、花粉和阴影。约 6,721 个部件采用实例化渲染，24 个角色／车辆受边界与碰撞约束；粒子复用固定对象池。已使用 Codex 内置浏览器进行有限帧数实测，并提供 `?test=1&fps=6&frames=12` 自动暂停模式，避免持续占用 CPU。
 
 在 `lego-gpt6astra/` 运行 `npm install`、`npm run dev`，打开 `http://127.0.0.1:8130/`；`npm run build` 生成静态部署文件，`npm run check:motion` 无需渲染即可检查完整运动路径。需通过 HTTP 服务访问，完整控制和运行方式见 [项目说明](lego-gpt6astra/README.md)。
+
+### `lego-glm53f` · 积盒 BRICKCASE
+
+一只透明展示盒里的四层乐高小世界：黑色边框玻璃外壳、实木底座与铭牌，盒内自下而上是车库、街区、电车与屋顶花园四层日常。约 1,400 颗积木颗粒以 InstancedMesh 实例化，11 名乐高小人与 6 辆车共 13 个运动实体沿预计算路径行进。
+
+红色小车停在半开卷帘门的车库里，黄色巴士在街区按站停靠，橙色电车带着受电弓在轨道两端停靠，屋顶花园停着三辆不同颜色的皮卡；烟囱青烟、巴士尾气、落叶与车库浮尘使用固定容量对象池原地回收。所有运动实体每帧钳制在所属楼层边界内，同层行人间距不足时互相让行，越界计数恒为 0。
+
+左键环视、右键平移、滚轮可近到看清小人表情与颗粒，双击某层或数字键 `1`–`4` 聚焦楼层，面板提供细节档位、帧率上限、渲染倍率、粒子密度、外壳透明度与楼层展开。运行 `node server.mjs 8132` 通过 HTTP 访问，Three.js r160 使用本地 `libs/` 副本、失败时回退公共 CDN；`?test=1&fps=6&frames=12` 输出诊断 JSON，`window.__BRICKCASE__` 暴露边界审计与快照接口，详见 [项目 README](lego-glm53f/README.md)。本项目是独立的积木风格创作，与 LEGO 品牌无隶属关系。
 
 ### `beijing-temple-of-heaven-gpt6astra` · 天坛，天地之间
 
@@ -123,6 +147,18 @@ Three.js r160 与场景代码内嵌在单个 `index.html` 中，几何体和贴�
 鲸身缓慢升沉，尾柄连续弯曲、尾鳍延迟摆动，云气绕行并形成尾后扰动；旗帜、烟雾和吊篮随风运动，13 位居民沿栈桥的闭合路线漫步。支持全景、小镇与鲸鱼近景，拖动旋转、滚轮缩放、右键平移、昼夜天光、暂停、纯净观景与 PNG 留影。默认上限 24 FPS，节能模式 12 FPS，暂停和后台停止渲染；Codex 内置浏览器使用 `?test=1&fps=6&frames=12` 有限帧数验证。意象启发于《精灵世纪》，造型与城镇为原创程序化设计。
 
 无需 npm 安装或构建，双击 `index.html` 即可离线观看。快捷键、诊断参数与实现说明见 [项目 README](whale-gpt6astra/README.md)，具体验收记录见 [VALIDATION.md](whale-gpt6astra/VALIDATION.md)。
+
+### `mid-autumn-moon-night-glm53f` · 桂棹水榭
+
+清冷月光下的静谧水榭角落：四坡翘檐曲面屋顶与朱红檐枋挂着「听月榭」匾额，檐下三盏红纸灯笼随风摆动、烛光闪烁；Canvas 程序化月面带有月海与环形山，Shader 月晕与数道丁达尔月光束落在自定义平面反射的水面上，石拱桥、桂花树、玉兔与荷塘金鱼组成完整的中秋夜色。
+
+水面反射由镜像相机、斜截视锥与反射纹理矩阵实现，叠加 Fresnel 混合与月光高光，桂花落瓣激起涟漪后随波漂浮、渐隐回收；玉兔会眨眼、抖耳、呼吸与转动头部，薄雾、金色光尘与茶杯热气衬出冷月与灯笼暖辉的对比。拖拽环视、滚轮推近、右键平移、双击复位，闲置 12 秒镜头缓慢自转；`?still=1` 单帧渲染、`?fps=24` 限帧、`?stats=1` 显示性能 HUD，帧率偏低时自动降档。双击 `index.html` 即可打开，Three.js r160 走 CDN 并附 unpkg 兜底，观看需联网。
+
+### `mid-autumn-moon-night-gpt6astra` · 桂月入梦 Moonlit Osmanthus
+
+同题材的另一版月夜水畔：带厚度与独立砌块接缝的石拱桥、曲面飞檐与瓦垄的木质水榭、纸纤维纹理的红灯笼、连续曲线主干的桂树与实例化枝叶，加上细几何绒毛的白玉兔、荷塘游鱼与带烘焙纹样的月饼茶点。镜像相机与水面裁剪平面生成真实平面倒影，再叠加流动波纹、菲涅耳反射与涟漪，水面落花继续漂移。
+
+拖动旋转、滚轮缩放，方向键与 `+` / `-` 控制镜头，`Space` 暂停、`H` 隐藏界面，`1` / `2` / `3` 切换全景、茶点与玉兔视角；系统开启“减少动态效果”时以暂停状态启动。`?test=1&fps=6&frames=12` 提供有限帧数实测，12 帧后自动暂停且无常驻动画循环，常规模式以 60FPS 为目标、静态网格按材质合并。无构建步骤、无需安装依赖，双击 `index.html` 打开；Three.js r160 从 jsdelivr CDN 加载，需联网，其余资源全部由 Canvas、Shader 与几何代码生成，详见 [项目 README](mid-autumn-moon-night-gpt6astra/README.md)。
 
 ## 提示词记录
 
@@ -207,11 +243,14 @@ Three.js r160 与场景代码内嵌在单个 `index.html` 中，几何体和贴�
 | `shop-rainning-gpt6astra` | `npm install`、`npm run dev`，打开终端给出的地址 | Vite 工程，通过 HTTP 访问 |
 | `shop-rainning-ds41f` | `npm install`、`npm run dev`，默认访问 `http://127.0.0.1:5187/` | Vite 工程，通过 HTTP 访问 |
 | `gardon-gpt6astra` | 双击 `index.html`；或 `node .build/serve.cjs`，访问 `http://127.0.0.1:8765/` | 内嵌运行库，可离线使用 |
+| `gardon-glm53f` | 双击 `index.html`；或 `node .build/server.mjs 8123`，访问 `http://localhost:8123/` | 内嵌运行库，可离线使用 |
 | `gardon-ds41f`、`whale-gpt6astra` | 双击 `index.html` | 内嵌运行库，可离线使用，无需构建 |
 | `lego-gpt6astra` | `npm install`、`npm run dev`，访问 `http://127.0.0.1:8130/` | Vite 工程，通过 HTTP 访问 |
+| `lego-glm53f` | `node server.mjs 8132`，访问 `http://127.0.0.1:8132/` | 本地 `libs/`，必须通过 HTTP 访问 |
 | `beijing-temple-of-heaven-gpt6astra` | `npm install`、`npm run dev`，访问 `http://127.0.0.1:8132/` | Vite 工程，通过 HTTP 访问 |
+| `mid-autumn-moon-night-glm53f`、`mid-autumn-moon-night-gpt6astra` | 双击 `index.html` | Three.js 从 CDN 加载，需要联网 |
 
-Vite 工程先安装 Node.js 与 npm，首次安装依赖需要网络；`npm run build` 输出 `dist/`，`npm run preview` 预览生产构建。乐高和天坛要求 Node.js 20.19+ 或 22.12+，其余版本以各目录依赖要求为准。构建后的资源保存在本地，仍需使用 HTTP 服务访问。启动多个项目时，应使用不同端口。
+Vite 工程先安装 Node.js 与 npm，首次安装依赖需要网络；`npm run build` 输出 `dist/`，`npm run preview` 预览生产构建。乐高 gpt6astra 版和天坛的 Vite 工程要求 Node.js 20.19+ 或 22.12+，其余版本以各目录依赖要求为准。构建后的资源保存在本地，仍需使用 HTTP 服务访问。启动多个项目时，应使用不同端口。
 
 - 每个项目相互独立，详细参数见各项目介绍中的文档链接。
 - 不同模型版本的实现、交互方式和最终效果可能有所不同。

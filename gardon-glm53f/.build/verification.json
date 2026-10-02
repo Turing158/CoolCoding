@@ -1,0 +1,91 @@
+{
+  "checks": [
+    {
+      "name": "vendor three.js",
+      "ok": true,
+      "detail": "REVISION=160"
+    },
+    {
+      "name": "vendor 与场景顶层无冲突",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compile 00-kit.js",
+      "ok": true
+    },
+    {
+      "name": "compile 10-season.js",
+      "ok": true
+    },
+    {
+      "name": "compile 20-world.js",
+      "ok": true
+    },
+    {
+      "name": "compile 30-life.js",
+      "ok": true
+    },
+    {
+      "name": "compile 40-air.js",
+      "ok": true
+    },
+    {
+      "name": "compile 50-main.js",
+      "ok": true
+    },
+    {
+      "name": "离线：场景代码无fetch( 调用",
+      "ok": true
+    },
+    {
+      "name": "离线：场景代码无XMLHttpRequest",
+      "ok": true
+    },
+    {
+      "name": "离线：场景代码无动态 import(",
+      "ok": true
+    },
+    {
+      "name": "离线：场景代码无外链 src",
+      "ok": true
+    },
+    {
+      "name": "离线：场景代码无外链 href",
+      "ok": true
+    },
+    {
+      "name": "离线：场景代码无CSS @import",
+      "ok": true
+    },
+    {
+      "name": "离线：vendor 无外链标签",
+      "ok": true
+    },
+    {
+      "name": "离线：整页无 script src 引用",
+      "ok": true
+    },
+    {
+      "name": "季节状态跨界连续 (Δt=0.0004)",
+      "ok": true,
+      "detail": "最大跳变 w.0=0.02051"
+    },
+    {
+      "name": "季节变化速率跨界连续",
+      "ok": true,
+      "detail": "最大速率差 flowers.snowdrop=0.00261"
+    },
+    {
+      "name": "积雪/落叶/花期窗口跨界连续",
+      "ok": true,
+      "detail": "最大跳变 0.01874"
+    },
+    {
+      "name": "状态值域抽样合理",
+      "ok": true,
+      "detail": "dayLen=0.693 ice=0.000"
+    }
+  ],
+  "pass": true
+}
