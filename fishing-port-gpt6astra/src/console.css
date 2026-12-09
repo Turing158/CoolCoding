@@ -1,0 +1,69 @@
+.scene-console {
+  position: fixed;
+  z-index: 10;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: max(20px, env(safe-area-inset-left));
+  width: 294px;
+  max-width: calc(100vw - 32px);
+  overflow: auto;
+  max-height: calc(100dvh - 32px);
+  color: #244f50;
+  background: rgba(247, 250, 238, 0.96);
+  border: 1px solid rgba(64, 110, 104, 0.21);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(35, 75, 69, 0.12);
+  font: 12px/1.5 "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.scene-console[hidden] { display: none !important; }
+.scene-console summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 17px;
+  cursor: pointer;
+  list-style: none;
+}
+.scene-console summary::-webkit-details-marker { display: none; }
+.scene-console summary::after {
+  content: "+";
+  font-size: 18px;
+  font-weight: 400;
+  color: #668b80;
+}
+.scene-console[open] summary::after { content: "−"; }
+.console-heading { flex: 1; }
+.console-heading strong { display: block; font-size: 13px; letter-spacing: 0.08em; }
+.console-status { display: block; margin-top: 2px; color: #66877d; font-size: 10px; }
+.console-body { padding: 0 17px 16px; }
+.console-mode { display: flex; padding: 3px; gap: 3px; background: #e4ece0; border-radius: 9px; }
+.scene-console button, .scene-console select { font: inherit; color: inherit; }
+.scene-console button { cursor: pointer; border: 1px solid transparent; border-radius: 7px; min-height: 34px; }
+.console-mode button { flex: 1; background: transparent; }
+.console-mode button[aria-pressed="true"] { background: #fffef4; box-shadow: 0 1px 4px #31554815; }
+.console-time { display: flex; justify-content: space-between; margin: 15px 0 4px; color: #66877d; font-size: 11px; }
+.console-time output { color: #315f59; }
+.console-timeline { width: 100%; height: 18px; margin: 0; accent-color: #467e74; cursor: pointer; }
+.console-transport { display: flex; gap: 6px; margin: 11px 0 14px; }
+.console-transport button { flex: 1; background: #e8eee3; }
+.console-transport .console-play { background: #376d63; color: #fffef0; }
+.scene-console button:hover { filter: brightness(0.95); }
+.scene-console button:disabled { opacity: 0.4; cursor: default; filter: none; }
+.scene-console :is(button, select, input, summary):focus-visible { outline: 2px solid #bc8954; outline-offset: 3px; }
+.console-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.console-settings label { display: grid; gap: 5px; color: #66877d; font-size: 11px; }
+.console-settings select { width: 100%; height: 34px; border: 1px solid #d2dfd3; border-radius: 7px; padding: 0 8px; background: #fcfdf4; color: #315f59; }
+.console-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.console-footer button { padding: 0 9px; background: transparent; border-color: #d2dfd3; font-size: 11px; }
+.console-loop { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
+.console-loop input { accent-color: #467e74; }
+.console-measured { margin: 10px 0 0; color: #79948a; font-size: 10px; }
+@media (max-width: 600px) {
+  .scene-console { left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 270px; }
+  .scene-console summary { padding: 12px 15px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-console button { transition: background 120ms, filter 120ms; }
+}

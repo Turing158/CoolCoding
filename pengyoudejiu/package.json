@@ -1,0 +1,15 @@
+{
+  "name": "pengyou-de-jiu-jelly-theatre",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs 8136",
+    "build": "node build.mjs",
+    "preview": "node server.mjs 8137 dist"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.160.0"
+  }
+}

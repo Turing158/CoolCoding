@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111314">
+  <meta name="description" content="Deepseek Fumo 三维人偶随音乐节奏 Q 弹，音频循环播放，可同步暂停、拖动和缩放。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%2389dcc8'/%3E%3Cpath d='M16 6 25 16 16 26 7 16Z' fill='%2316312b'/%3E%3C/svg%3E">
+  <title>Q 弹剧场 · Jelly Theatre</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #111314;
+      --text: #e7efed;
+      --muted: #a4b6b1;
+      --accent: #89dcc8;
+      --line: rgba(137, 220, 200, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 14px;
+      overflow: hidden;
+    }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button, select, input { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+    }
+    button { color: inherit; }
+    button svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .page {
+      width: 100%;
+      height: 100svh;
+      min-height: 320px;
+      position: relative;
+      background: radial-gradient(ellipse at 50% 44%, #202325 0%, #17191b 42%, var(--background) 78%);
+    }
+    #stage { position: absolute; inset: 0 0 112px; }
+    #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    #stage canvas.dragging { cursor: grabbing; }
+    .controls {
+      position: absolute;
+      z-index: 3;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #192824ed;
+      box-shadow: 0 12px 36px #080d0b66, inset 0 1px 0 #d8fff508;
+      width: max-content;
+      max-width: calc(100% - 32px);
+    }
+    .primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #16312b;
+      border: 1px solid #a5e8d8;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 0 17px;
+      font-weight: 650;
+      transition: background 160ms;
+    }
+    .primary:hover { background: #a8ead9; }
+    .primary:active { background: #70cbb5; }
+    .primary:disabled { cursor: default; opacity: 0.6; }
+    #playback [hidden] { display: none; }
+    .divider { width: 1px; height: 29px; background: var(--line); }
+    .strength { width: 143px; }
+    .strength-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+    output { color: var(--muted); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: -10px 0; height: 44px; display: block; }
+    .icon-button { border: 0; border-radius: 9px; background: none; min-height: 44px; padding: 0 8px; display: flex; gap: 7px; align-items: center; font-size: 12px; white-space: nowrap; transition: background 160ms; }
+    .icon-button:hover { background: #8adbc812; }
+    .fps-control { display: flex; align-items: center; gap: 9px; }
+    .fps-control label { font-size: 12px; color: var(--muted); }
+    select { color: var(--text); background: #253b34; border: 1px solid #49655b; border-radius: 9px; padding: 0 8px; min-height: 44px; font-size: 12px; }
+    .loading { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 18px; pointer-events: none; }
+    .loading::before { content: ""; width: 25px; height: 25px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: loading-spin 900ms linear infinite; }
+    .loading[hidden] { display: none; }
+    .loading.error { background: #111314e6; pointer-events: auto; padding: 30px; text-align: center; }
+    .loading.error::before { display: none; }
+    .loading button { min-height: 44px; border-radius: 10px; background: var(--accent); border: 0; color: #16312b; padding: 0 20px; }
+    #test-info { position: fixed; top: 8px; right: 8px; z-index: 10; padding: 7px 10px; border: 1px solid #49655b; border-radius: 7px; color: var(--text); background: #192824ee; font: 10px/1.6 Consolas, monospace; pointer-events: none; }
+    #test-info[hidden] { display: none; }
+    @keyframes loading-spin { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) {
+      #stage { bottom: 152px; }
+      .controls { width: calc(100% - 32px); max-width: 390px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 14px 16px; border-radius: 16px; }
+      .primary { min-width: 0; }
+      .strength { width: auto; min-width: 0; }
+      .divider { display: none; }
+      .icon-button { justify-content: center; }
+      .fps-control { justify-content: flex-end; min-width: 0; }
+      .fps-control label { display: none; }
+      .fps-control select { width: 100%; }
+    }
+    @media (max-height: 500px) and (min-width: 701px) {
+      #stage { bottom: 88px; }
+      .controls { bottom: 12px; padding: 10px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .loading::before { animation: none; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div id="stage" aria-label="三维人偶展示区"></div>
+    <section class="controls" aria-label="人偶控制">
+      <button id="playback" class="primary" type="button" aria-pressed="true" disabled><svg data-icon="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="m8 5 11 7-11 7Z"/></svg><svg data-icon="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg><span>暂停</span></button>
+      <div class="divider" aria-hidden="true"></div>
+      <div class="strength"><div class="strength-label"><label for="elasticity">Q 弹幅度</label><output id="elasticity-value" for="elasticity">70%</output></div><input id="elasticity" type="range" min="0" max="100" value="70" aria-label="Q 弹幅度"></div>
+      <div class="divider" aria-hidden="true"></div>
+      <button id="reset" class="icon-button" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>正面视角</button>
+      <div class="fps-control"><label for="fps">流畅度</label><select id="fps" aria-label="流畅度"><option value="6">6 FPS</option><option value="12">12 FPS · 省电</option><option value="24" selected>24 FPS · 均衡</option><option value="30">30 FPS</option></select></div>
+    </section>
+    <div id="loading" class="loading" role="status" aria-label="正在加载模型"></div>
+    <div id="test-info" hidden></div>
+  </main>
+  <script type="module">
+    const loading = document.querySelector('#loading');
+    const parameters = new URLSearchParams(location.search);
+    const testMode = parameters.get('test') === '1';
+    const stillMode = parameters.get('still') === '1';
+    const inspectHead = parameters.get('view') === 'head';
+    const motionDisabled = parameters.get('motion') === '0';
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    function numberParameter(key, fallback, min, max) {
+      const raw = parameters.get(key);
+      const value = raw === null || raw.trim() === '' ? fallback : Number(raw);
+      return clamp(Number.isFinite(value) ? value : fallback, min, max);
+    }
+    let fps = numberParameter('fps', testMode ? 6 : 24, 1, 30);
+    const frameLimit = parameters.has('frames') || testMode
+      ? Math.floor(numberParameter('frames', 12, 1, 3600))
+      : Infinity;
+    const pixelRatio = numberParameter('dpr', testMode ? 1 : 1.35, 0.5, 1.5);
+    const startTime = numberParameter('time', 0, 0, 10000);
+    const startYaw = numberParameter('yaw', 0, -100, 100);
+    let THREE;
+    try {
+      const { loadSceneRuntime } = await import('./runtime.js');
+      const runtime = await loadSceneRuntime();
+      THREE = runtime.THREE;
+      const [importedDoll, soundtrack] = await Promise.all([
+        runtime.loadDoll(),
+        runtime.loadSoundtrack({ startTime, muted: parameters.get('mute') === '1' })
+      ]);
+      initialize(importedDoll, soundtrack);
+    } catch (error) {
+      loading.classList.add('error');
+      loading.replaceChildren();
+      const message = document.createElement('span');
+      message.textContent = error.message;
+      const retry = document.createElement('button');
+      retry.textContent = '重新加载';
+      retry.addEventListener('click', () => location.reload());
+      loading.append(message, retry);
+      console.error(error);
+    }
+
+    function initialize(importedDoll, soundtrack) {
+      const stage = document.querySelector('#stage');
+      const renderer = new THREE.WebGLRenderer({ antialias: !testMode, alpha: true, powerPreference: 'low-power' });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, pixelRatio));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.22;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.autoUpdate = false;
+      const canvas = renderer.domElement;
+      canvas.tabIndex = 0;
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', '聚光灯下的 Deepseek Fumo 坐姿人偶，可左右拖动旋转、滚轮缩放，方向键旋转，Home 键回到正面，空格键播放或暂停');
+      stage.append(canvas);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 55);
+      let zoom = 1;
+      let cameraDistance = 10.1;
+      const target = new THREE.Vector3(0, inspectHead ? 2.40 : 1.8, 0);
+      function updateCamera() {
+        const elevation = (inspectHead ? 8 : 12) * Math.PI / 180;
+        camera.position.set(0, target.y + Math.sin(elevation) * cameraDistance * zoom, Math.cos(elevation) * cameraDistance * zoom);
+        camera.lookAt(target);
+        camera.updateProjectionMatrix();
+      }
+      function material(name, color, roughness = 0.74, metalness = 0) {
+        const value = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+        return value;
+      }
+      const black = material('black', '#302735', 0.8);
+      function mesh(geometry, mat, parent, position = [0, 0, 0], scale = [1, 1, 1]) {
+        const item = new THREE.Mesh(geometry, mat);
+        item.position.set(...position);
+        item.scale.set(...scale);
+        item.castShadow = true;
+        item.receiveShadow = true;
+        parent.add(item);
+        return item;
+      }
+      // The plinth stays still; only the doll above its upper surface deforms.
+      const plinth = new THREE.Group();
+      scene.add(plinth);
+      const baseMaterial = material('base', '#9982b1', 0.92);
+      const profile = [new THREE.Vector2(0, -0.2), new THREE.Vector2(2.1, -0.2), new THREE.Vector2(2.2, -0.16), new THREE.Vector2(2.23, -0.1), new THREE.Vector2(2.23, 0.08), new THREE.Vector2(2.2, 0.14), new THREE.Vector2(2.12, 0.17), new THREE.Vector2(0, 0.17)];
+      const base = mesh(new THREE.LatheGeometry(profile, 96), baseMaterial, plinth);
+      base.castShadow = false;
+      const shadowCanvas = document.createElement('canvas');
+      shadowCanvas.width = shadowCanvas.height = 128;
+      const shadowContext = shadowCanvas.getContext('2d');
+      const shadowGradient = shadowContext.createRadialGradient(64, 64, 2, 64, 64, 64);
+      shadowGradient.addColorStop(0, 'rgba(20,12,28,0.32)');
+      shadowGradient.addColorStop(0.5, 'rgba(20,12,28,0.2)');
+      shadowGradient.addColorStop(1, 'rgba(20,12,28,0)');
+      shadowContext.fillStyle = shadowGradient;
+      shadowContext.fillRect(0, 0, 128, 128);
+      const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+      const floor = mesh(new THREE.PlaneGeometry(6.8, 5.7), new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }), scene, [0, -0.215, 0]);
+      floor.rotation.x = -Math.PI / 2;
+      floor.castShadow = floor.receiveShadow = false;
+      const contactShadow = mesh(new THREE.PlaneGeometry(3.5, 3), new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }), plinth, [0, 0.176, 0.13]);
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.castShadow = contactShadow.receiveShadow = false;
+
+      // Use the downloaded model as a whole; retain its geometry and textures.
+      const turntable = new THREE.Group();
+      turntable.position.y = 0.2;
+      scene.add(turntable);
+      const doll = new THREE.Group();
+      doll.add(importedDoll.model);
+      turntable.add(doll);
+      canvas.dataset.model = 'deepseek-fumo';
+      canvas.dataset.textureCount = String(importedDoll.textures.size);
+
+      scene.add(new THREE.HemisphereLight('#fff4e9', '#65595b', 1.65));
+      const fill = new THREE.DirectionalLight('#fff8f0', 1.5);
+      fill.position.set(0, 4, 6);
+      scene.add(fill);
+      const rim = new THREE.DirectionalLight('#d8c8ef', 1.0);
+      rim.position.set(2, 3, -4);
+      scene.add(rim);
+
+      // Two real spotlights plus inexpensive, softly faded cone-shell light beams.
+      function createSpotlight(sign, color) {
+        const position = new THREE.Vector3(sign * 4.1, 6.6, 2.25);
+        const aim = new THREE.Vector3(sign * -0.28, 0.2, 0.05);
+        const spot = new THREE.SpotLight(color, 92, 18, 0.3, 0.75, 2);
+        spot.position.copy(position);
+        spot.target.position.copy(aim);
+        spot.castShadow = true;
+        spot.shadow.mapSize.set(512, 512);
+        spot.shadow.bias = -0.0006;
+        spot.shadow.normalBias = 0.025;
+        spot.shadow.camera.near = 0.8;
+        spot.shadow.camera.far = 14;
+        scene.add(spot, spot.target);
+        const direction = aim.clone().sub(position).normalize();
+        const length = position.distanceTo(aim);
+        const beamGeometry = new THREE.ConeGeometry(2.0, length, 48, 1, true);
+        const beamMaterial = new THREE.ShaderMaterial({
+          uniforms: { lightColor: { value: new THREE.Color(color) } },
+          vertexShader: `varying vec2 vUv; varying vec3 vNormal; varying vec3 vView;
+            void main() {
+              vUv = uv;
+              vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+              vNormal = normalize(normalMatrix * normal);
+              vView = normalize(-viewPosition.xyz);
+              gl_Position = projectionMatrix * viewPosition;
+            }`,
+          fragmentShader: `uniform vec3 lightColor; varying vec2 vUv; varying vec3 vNormal; varying vec3 vView;
+            void main() {
+              float edge = pow(abs(dot(normalize(vNormal), normalize(vView))), 1.5);
+              float endFade = smoothstep(0.0, 0.12, vUv.y);
+              float tipFade = 1.0 - smoothstep(0.83, 1.0, vUv.y);
+              float brightness = mix(0.02, 0.075, vUv.y);
+              gl_FragColor = vec4(lightColor, edge * endFade * tipFade * brightness);
+            }`,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending
+        });
+        const beam = mesh(beamGeometry, beamMaterial, scene);
+        beam.position.copy(position).addScaledVector(direction, length / 2);
+        beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), direction);
+        beam.castShadow = beam.receiveShadow = false;
+        beam.renderOrder = 3;
+        const fixture = new THREE.Group();
+        fixture.position.copy(position);
+        fixture.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), direction);
+        scene.add(fixture);
+        mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.33, 24), black, fixture);
+        const bulb = mesh(new THREE.CircleGeometry(0.155, 24), new THREE.MeshBasicMaterial({ color }), fixture, [0, -0.175, 0]);
+        bulb.rotation.x = Math.PI / 2;
+        bulb.castShadow = bulb.receiveShadow = false;
+      }
+      createSpotlight(-1, '#ffe1b6');
+      createSpotlight(1, '#d4baff');
+
+      let autoYaw = 0;
+      let manualYaw = startYaw;
+      let animationTime = startTime;
+      let strength = 0.7;
+      let renderedFrames = 0;
+      let animationFrames = 0;
+      let stopped = stillMode || motionDisabled;
+      let staticPose = stillMode && !parameters.has('time');
+      let frameBudgetReached = false;
+      let timeoutId = null;
+      let rafId = null;
+      let previousTime = performance.now();
+      let frameScheduled = false;
+      let contextLost = false;
+      const spinSpeed = 0.14;
+      const testInfo = document.querySelector('#test-info');
+      testInfo.hidden = !testMode;
+      const playbackButton = document.querySelector('#playback');
+      const playbackLabel = playbackButton.querySelector('span');
+      const playIcon = playbackButton.querySelector('[data-icon="play"]');
+      const pauseIcon = playbackButton.querySelector('[data-icon="pause"]');
+      const fpsSelect = document.querySelector('#fps');
+      let musicMotion = soundtrack.sample(animationTime);
+      if (![6, 12, 24, 30].includes(fps)) {
+        const option = new Option(`${fps} FPS`, String(fps));
+        fpsSelect.add(option);
+      }
+      fpsSelect.value = String(fps);
+      function pose() {
+        const poseStrength = staticPose ? 0 : strength;
+        musicMotion = soundtrack.sample(animationTime);
+        const heightScale = clamp(1 + poseStrength * musicMotion.stretch, 0.66, 1.34);
+        const widthScale = 1 / Math.sqrt(heightScale);
+        doll.scale.set(widthScale, heightScale, widthScale);
+        doll.position.y = poseStrength * musicMotion.bounce;
+        doll.rotation.z = poseStrength * musicMotion.sway * 0.026;
+        turntable.rotation.y = autoYaw + manualYaw;
+        contactShadow.scale.set(widthScale, widthScale, 1);
+      }
+      function updateStatus() {
+        const playing = !stopped && !frameBudgetReached && !contextLost && soundtrack.playing;
+        playbackButton.disabled = contextLost || frameBudgetReached;
+        playbackButton.setAttribute('aria-pressed', String(playing));
+        playbackLabel.textContent = soundtrack.error ? '重试' : frameBudgetReached ? '已结束' : playing ? '暂停' : '播放';
+        playbackButton.title = soundtrack.error ? '音频播放失败，点击重新加载' : soundtrack.state === 'blocked' ? '点击播放音乐与动画' : '';
+        playIcon.toggleAttribute('hidden', playing);
+        pauseIcon.toggleAttribute('hidden', !playing);
+        if (testMode) {
+          testInfo.textContent = `r${THREE.REVISION} | ${fps} fps | ${animationFrames}/${frameLimit} frames | ${playing ? 'RUNNING' : 'STOPPED'} | audio ${soundtrack.state} ${soundtrack.time.toFixed(2)}s`;
+        }
+        // Small, read-only DOM diagnostics for finite-frame browser smoke tests.
+        canvas.dataset.ready = 'true';
+        canvas.dataset.revision = THREE.REVISION;
+        canvas.dataset.frames = String(animationFrames);
+        canvas.dataset.renders = String(renderedFrames);
+        canvas.dataset.running = String(playing && !document.hidden);
+        canvas.dataset.autoYaw = autoYaw.toFixed(6);
+        canvas.dataset.manualYaw = manualYaw.toFixed(6);
+        canvas.dataset.yaw = turntable.rotation.y.toFixed(6);
+        canvas.dataset.scaleX = doll.scale.x.toFixed(6);
+        canvas.dataset.scaleY = doll.scale.y.toFixed(6);
+        canvas.dataset.scaleZ = doll.scale.z.toFixed(6);
+        canvas.dataset.zoom = zoom.toFixed(3);
+        canvas.dataset.drawCalls = String(renderer.info.render.calls);
+        canvas.dataset.triangles = String(renderer.info.render.triangles);
+        canvas.dataset.frameLimit = String(frameLimit);
+        canvas.dataset.time = animationTime.toFixed(4);
+        canvas.dataset.audioState = soundtrack.state;
+        canvas.dataset.audioTime = soundtrack.time.toFixed(4);
+        canvas.dataset.audioDuration = soundtrack.duration.toFixed(4);
+        canvas.dataset.audioSourceDuration = soundtrack.sourceDuration.toFixed(4);
+        canvas.dataset.audioLoops = String(Math.floor(soundtrack.elapsed / soundtrack.duration));
+        canvas.dataset.audioLoop = String(Boolean(soundtrack.source?.loop));
+        canvas.dataset.audioMuted = String(soundtrack.gain.gain.value === 0);
+        canvas.dataset.beatStrength = musicMotion.beatStrength.toFixed(4);
+        canvas.dataset.musicEnergy = musicMotion.energy.toFixed(4);
+        canvas.dataset.beatCount = String(soundtrack.rhythm.beats.length);
+        canvas.dataset.cycleDuration = musicMotion.cycleDuration.toFixed(6);
+        canvas.dataset.motionReference = musicMotion.referenceVideo;
+        canvas.dataset.motionPhase = musicMotion.phase.toFixed(6);
+        canvas.dataset.beatDuration = musicMotion.beatDuration.toFixed(6);
+        canvas.dataset.beatOffset = musicMotion.beatOffset.toFixed(6);
+        canvas.dataset.rhythmStep = String(musicMotion.stepIndex);
+        canvas.dataset.rhythmName = musicMotion.stepName;
+      }
+      function render() {
+        if (contextLost) return;
+        pose();
+        renderer.shadowMap.needsUpdate = true;
+        renderer.render(scene, camera);
+        renderedFrames++;
+        updateStatus();
+      }
+      function cancelScheduledFrame() {
+        clearTimeout(timeoutId);
+        cancelAnimationFrame(rafId);
+        frameScheduled = false;
+      }
+      function scheduleFrame() {
+        if (frameScheduled || stopped || frameBudgetReached || document.hidden || contextLost || !soundtrack.playing) return;
+        frameScheduled = true;
+        timeoutId = setTimeout(() => {
+          rafId = requestAnimationFrame((now) => {
+            frameScheduled = false;
+            if (stopped || frameBudgetReached || document.hidden || contextLost || !soundtrack.playing) return;
+            previousTime = now;
+            animationFrames++;
+            frameBudgetReached = animationFrames >= frameLimit;
+            if (frameBudgetReached) soundtrack.pause();
+            advanceMusicClock();
+            render();
+            scheduleFrame();
+          });
+        }, Math.max(0, 1000 / fps - (performance.now() - previousTime)));
+      }
+      function requestRender() {
+        // Interactive updates stay rate limited too; frozen tests render only on demand.
+        if (frameScheduled || document.hidden || contextLost) return;
+        if (!stopped && !frameBudgetReached && soundtrack.playing) { scheduleFrame(); return; }
+        frameScheduled = true;
+        timeoutId = setTimeout(() => {
+          rafId = requestAnimationFrame(() => { frameScheduled = false; render(); });
+        }, 1000 / fps);
+      }
+      function advanceMusicClock() {
+        const nextTime = soundtrack.elapsed;
+        autoYaw += spinSpeed * Math.max(0, nextTime - animationTime);
+        animationTime = nextTime;
+      }
+      function togglePlayback() {
+        if (soundtrack.error) { location.reload(); return; }
+        if (frameBudgetReached || contextLost) return;
+        cancelScheduledFrame();
+        stopped = soundtrack.playing;
+        if (stopped) {
+          soundtrack.pause();
+          advanceMusicClock();
+        } else {
+          staticPose = false;
+          soundtrack.play();
+        }
+        previousTime = performance.now();
+        updateStatus();
+        requestRender();
+      }
+      playbackButton.addEventListener('click', togglePlayback);
+      function resize() {
+        const width = Math.max(1, stage.clientWidth);
+        const height = Math.max(1, stage.clientHeight);
+        camera.aspect = width / height;
+        const verticalFov = camera.fov * Math.PI / 180;
+        const fittedDistance = 5.2 / (2 * Math.tan(verticalFov / 2) * camera.aspect);
+        cameraDistance = inspectHead ? (camera.aspect < 0.95 ? 6.0 : 5.3) : Math.max(10.1, fittedDistance);
+        renderer.setSize(width, height, false);
+        updateCamera();
+        requestRender();
+      }
+      let pointerId = null;
+      let pointerX = 0;
+      let pinchDistance = null;
+      const touches = new Map();
+      function distanceBetweenTouches() {
+        const points = [...touches.values()];
+        return points.length === 2 ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) : null;
+      }
+      canvas.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        canvas.focus({ preventScroll: true });
+        canvas.setPointerCapture(event.pointerId);
+        touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (touches.size === 2) { pinchDistance = distanceBetweenTouches(); return; }
+        pointerId = event.pointerId;
+        pointerX = event.clientX;
+        canvas.classList.add('dragging');
+      });
+      canvas.addEventListener('pointermove', (event) => {
+        if (!touches.has(event.pointerId)) return;
+        touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (touches.size === 2) {
+          const distance = distanceBetweenTouches();
+          if (pinchDistance && distance > 0) zoom = clamp(zoom * pinchDistance / distance, 0.78, 1.25);
+          pinchDistance = distance;
+          updateCamera();
+        } else if (event.pointerId === pointerId) {
+          manualYaw += (event.clientX - pointerX) * 0.009;
+          pointerX = event.clientX;
+        }
+        requestRender();
+      });
+      function releasePointer(event) {
+        touches.delete(event.pointerId);
+        pinchDistance = null;
+        if (touches.size === 1) {
+          const [id, point] = [...touches.entries()][0];
+          pointerId = id;
+          pointerX = point.x;
+        } else {
+          pointerId = null;
+          canvas.classList.remove('dragging');
+        }
+        // Never infer an automatic speed/direction from a user's drag velocity.
+        requestRender();
+      }
+      canvas.addEventListener('pointerup', releasePointer);
+      canvas.addEventListener('pointercancel', releasePointer);
+      canvas.addEventListener('lostpointercapture', releasePointer);
+      canvas.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
+        zoom = clamp(zoom * Math.exp(delta * 0.001), 0.78, 1.25);
+        updateCamera();
+        requestRender();
+      }, { passive: false });
+      function resetView() {
+        manualYaw = -autoYaw;
+        zoom = 1;
+        updateCamera();
+        requestRender();
+      }
+      canvas.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          manualYaw += event.key === 'ArrowLeft' ? -0.18 : 0.18;
+          requestRender();
+        } else if (event.key === 'Home') { event.preventDefault(); resetView(); }
+        else if (event.code === 'Space') { event.preventDefault(); togglePlayback(); }
+      });
+      document.querySelector('#reset').addEventListener('click', resetView);
+      document.querySelector('#elasticity').addEventListener('input', (event) => {
+        strength = Number(event.target.value) / 100;
+        document.querySelector('#elasticity-value').value = `${Math.round(strength * 100)}%`;
+        requestRender();
+      });
+      fpsSelect.addEventListener('change', () => {
+        fps = Number(fpsSelect.value);
+        cancelScheduledFrame();
+        updateStatus();
+        requestRender();
+      });
+      document.addEventListener('visibilitychange', () => {
+        cancelScheduledFrame();
+        if (document.hidden) {
+          soundtrack.pause();
+          advanceMusicClock();
+        } else if (!stopped && !frameBudgetReached && !contextLost) soundtrack.play();
+        previousTime = performance.now();
+        updateStatus();
+        if (!document.hidden) requestRender();
+      });
+      canvas.addEventListener('webglcontextlost', (event) => {
+        event.preventDefault();
+        contextLost = true;
+        cancelScheduledFrame();
+        soundtrack.pause();
+        advanceMusicClock();
+        updateStatus();
+      });
+      canvas.addEventListener('webglcontextrestored', () => {
+        contextLost = false;
+        if (!stopped && !frameBudgetReached && !document.hidden) soundtrack.play();
+        previousTime = performance.now();
+        requestRender();
+      });
+      addEventListener('pagehide', () => {
+        cancelScheduledFrame();
+        soundtrack.pause();
+        advanceMusicClock();
+      });
+      addEventListener('pageshow', () => {
+        if (!stopped && !frameBudgetReached && !contextLost && !document.hidden) soundtrack.play();
+      });
+      soundtrack.onStateChange = () => {
+        cancelScheduledFrame();
+        previousTime = performance.now();
+        if (!soundtrack.playing) advanceMusicClock();
+        updateStatus();
+        requestRender();
+      };
+      new ResizeObserver(resize).observe(stage);
+      resize();
+      cancelScheduledFrame();
+      render();
+      previousTime = performance.now();
+      loading.hidden = true;
+      if (!stopped && !document.hidden) soundtrack.play();
+      updateStatus();
+      scheduleFrame();
+    }
+  </script>
+</body>
+</html>

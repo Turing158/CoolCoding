@@ -1,0 +1,10 @@
+{
+  "name": "sunshower-fishing-harbor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check src/main.js && node --check src/kit.js && node --check src/harbor.js && node --check src/boats.js && node --check src/life.js && node --check src/console.js"
+  }
+}
